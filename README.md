@@ -36,14 +36,6 @@ ClusterIQ/
 └── requirements.txt         # Python dependencies
 ```
 
-## Run Locally
-
-```bash
-pip install -r requirements.txt
-uvicorn app.main:app --host 127.0.0.1 --port 8000
-```
-
-Open **http://127.0.0.1:8000** for the app and **http://127.0.0.1:8000/docs** for the interactive API docs.
 
 ## API Endpoints
 
