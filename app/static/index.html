@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClusterIQ — SmartCart Customer Segmentation</title>
+  <link rel="stylesheet" href="/static/styles.css?v=3" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#segmenter" data-nav="predictor">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <circle cx="8" cy="8" r="2.6" fill="#3B6B8C"/>
+            <circle cx="16.5" cy="8.5" r="2.2" fill="#2D6A54"/>
+            <circle cx="9.2" cy="16.4" r="2.1" fill="#B86B2B"/>
+            <circle cx="15.8" cy="15.8" r="2.8" fill="#7B3F5E"/>
+          </svg>
+        </span>
+        <span class="brand-name">ClusterIQ<span class="brand-dot">.</span></span>
+      </a>
+
+      <nav class="nav-tabs" aria-label="Workspace sections">
+        <button class="nav-tab active" data-tab="predictor" type="button">Segmenter</button>
+        <button class="nav-tab" data-tab="overview" type="button">Segments</button>
+        <button class="nav-tab" data-tab="solution" type="button">Case Study</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- TAB 1: SEGMENTER (PREDICTOR) -->
+    <section id="tab-predictor" class="tab-panel active">
+      <div class="intro-row">
+        <div>
+          <p class="eyebrow">Live Inference Tool</p>
+          <h1 class="page-title">Assign a customer segment &amp; retention plan.</h1>
+        </div>
+        <div class="preset-strip">
+          <span class="preset-caption">Load sample:</span>
+          <div class="preset-links" id="presetList"></div>
+        </div>
+      </div>
+
+      <div class="editor-grid">
+        <!-- Left: Input Form -->
+        <aside class="panel form-panel">
+          <div class="panel-head">
+            <h2>Customer Attributes</h2>
+            <button type="button" class="link-btn" id="resetBtn">Reset</button>
+          </div>
+
+          <form id="predictForm" novalidate>
+            <div class="form-group">
+              <div class="group-label">Demographics</div>
+              <div class="grid-2">
+                <label class="field">
+                  <span>Annual income (USD)</span>
+                  <input type="number" name="income" id="income" min="0" max="600000" step="100" value="58138" required />
+                </label>
+                <label class="field">
+                  <span>Age (years)</span>
+                  <input type="number" name="age" id="age" min="18" max="89" step="1" value="50" required />
+                </label>
+              </div>
+
+              <div class="field" style="margin-top: 12px;">
+                <span>Education</span>
+                <div class="choice-row" data-field="education">
+                  <button type="button" class="choice-btn" data-value="Undergraduate">Undergrad</button>
+                  <button type="button" class="choice-btn active" data-value="Graduate">Graduate</button>
+                  <button type="button" class="choice-btn" data-value="Postgraduate">Postgrad</button>
+                </div>
+                <input type="hidden" name="education" id="education" value="Graduate" />
+              </div>
+
+              <div class="grid-2" style="margin-top: 12px;">
+                <div class="field">
+                  <span>Household</span>
+                  <div class="choice-row" data-field="living_with">
+                    <button type="button" class="choice-btn active" data-value="Partner">Partner</button>
+                    <button type="button" class="choice-btn" data-value="Alone">Alone</button>
+                  </div>
+                  <input type="hidden" name="living_with" id="living_with" value="Partner" />
+                </div>
+                <label class="field">
+                  <span>Kids &amp; teens at home</span>
+                  <input type="number" name="total_kids" id="total_kids" min="0" max="10" step="1" value="0" required />
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <div class="group-label">Spending &amp; Tenure</div>
+              <div class="grid-3">
+                <label class="field">
+                  <span>Total spend ($)</span>
+                  <input type="number" name="total_spending" id="total_spending" min="0" max="10000" step="10" value="1050" required />
+                </label>
+                <label class="field">
+                  <span>Recency (days)</span>
+                  <input type="number" name="recency" id="recency" min="0" max="365" step="1" value="35" required />
+                </label>
+                <label class="field">
+                  <span>Tenure (days)</span>
+                  <input type="number" name="customer_tenure_days" id="customer_tenure_days" min="0" max="3650" step="5" value="360" required />
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <div class="group-label">Channel Activity</div>
+              <div class="grid-3">
+                <label class="field">
+                  <span>Web orders</span>
+                  <input type="number" name="num_web_purchases" id="num_web_purchases" min="0" max="100" step="1" value="6" required />
+                </label>
+                <label class="field">
+                  <span>Store orders</span>
+                  <input type="number" name="num_store_purchases" id="num_store_purchases" min="0" max="100" step="1" value="8" required />
+                </label>
+                <label class="field">
+                  <span>Catalog</span>
+                  <input type="number" name="num_catalog_purchases" id="num_catalog_purchases" min="0" max="100" step="1" value="4" required />
+                </label>
+              </div>
+              <div class="grid-2" style="margin-top: 12px;">
+                <label class="field">
+                  <span>Deal purchases</span>
+                  <input type="number" name="num_deals_purchases" id="num_deals_purchases" min="0" max="100" step="1" value="2" required />
+                </label>
+                <label class="field">
+                  <span>Web visits / month</span>
+                  <input type="number" name="num_web_visits_month" id="num_web_visits_month" min="0" max="100" step="1" value="4" required />
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group last">
+              <div class="group-label">Engagement History</div>
+              <div class="grid-2">
+                <div class="field">
+                  <span>Last campaign accepted</span>
+                  <div class="choice-row" data-field="response">
+                    <button type="button" class="choice-btn active" data-value="0">No</button>
+                    <button type="button" class="choice-btn" data-value="1">Yes</button>
+                  </div>
+                  <input type="hidden" name="response" id="response" value="0" />
+                </div>
+                <div class="field">
+                  <span>Recent complaint</span>
+                  <div class="choice-row" data-field="complain">
+                    <button type="button" class="choice-btn active" data-value="0">No</button>
+                    <button type="button" class="choice-btn" data-value="1">Yes</button>
+                  </div>
+                  <input type="hidden" name="complain" id="complain" value="0" />
+                </div>
+              </div>
+            </div>
+
+            <div class="error-note" id="formError" role="alert" hidden></div>
+
+            <button type="submit" class="submit-btn" id="predictBtn">
+              <span class="spinner" id="btnSpinner" hidden></span>
+              <span id="predictBtnText">Classify Customer</span>
+            </button>
+          </form>
+        </aside>
+
+        <!-- Right: Editorial Results -->
+        <div class="result-column">
+          <div class="panel result-hero" id="resultHero">
+            <div class="empty-msg" id="emptyState">
+              <h3>No profile analyzed yet</h3>
+              <p>Fill out the customer attributes on the left, or select one of the sample profiles above to inspect the cluster assignment.</p>
+            </div>
+
+            <div id="resultContent" hidden>
+              <div class="result-top">
+                <div>
+                  <div class="kicker-line">
+                    <span class="swatch-square" id="resSwatch"></span>
+                    <span id="resClusterBadge">Cluster 0</span>
+                    <span class="sep">·</span>
+                    <span id="resFitBadge">Strong Fit</span>
+                  </div>
+                  <h2 class="segment-title" id="resClusterName">—</h2>
+                  <p class="segment-desc" id="resClusterDesc">—</p>
+                </div>
+                <div class="prox-stat">
+                  <div class="prox-num" id="resProximity">—</div>
+                  <div class="prox-cap">centroid proximity</div>
+                </div>
+              </div>
+
+              <div class="rule-metrics">
+                <div class="rm-item">
+                  <span>Centroid distance</span>
+                  <strong id="resNearestDist">—</strong>
+                </div>
+                <div class="rm-item">
+                  <span>Runner-up margin</span>
+                  <strong id="resMargin">—</strong>
+                </div>
+                <div class="rm-item">
+                  <span>PCA position (1, 2, 3)</span>
+                  <strong class="mono" id="resPcaCoords">—</strong>
+                </div>
+                <div class="rm-item">
+                  <span>Segment size</span>
+                  <strong id="resShare">—</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- HIGHLIGHTED: Recommended Marketing Play (Main Content) -->
+          <div class="panel playbook-hero" id="playbookSection" hidden>
+            <div class="playbook-top">
+              <div>
+                <div class="playbook-eyebrow">
+                  <span class="swatch-square" id="pbSwatch"></span>
+                  <span>Primary Action Playbook</span>
+                </div>
+                <h3 class="playbook-title">Recommended Marketing Play</h3>
+                <p class="playbook-sub">Tailored outreach strategy replacing generic SmartCart blasts for this customer.</p>
+              </div>
+              <div class="playbook-channels-wrap">
+                <span class="mini-head" style="margin-bottom:5px;display:block;">Priority Channels</span>
+                <div class="channel-row" id="resChannels"></div>
+              </div>
+            </div>
+
+            <div class="action-grid" id="resTips"></div>
+
+            <div class="traits-strip">
+              <span class="mini-head">Why this play fits</span>
+              <ul class="traits-inline" id="resTraits"></ul>
+            </div>
+          </div>
+
+          <!-- Retention / Churn Signal -->
+          <div class="panel retention-panel" id="retentionSection" hidden>
+            <div class="ret-left">
+              <div class="group-label" style="margin-bottom: 4px;">Retention Check</div>
+              <div class="ret-headline">
+                <span class="ret-badge" id="churnBadge">Healthy</span>
+                <span class="ret-score" id="churnScore">12 / 100 risk</span>
+              </div>
+              <p class="ret-action" id="churnAction">—</p>
+            </div>
+            <div class="ret-right">
+              <ul class="plain-list compact" id="churnDrivers"></ul>
+              <p class="fine-note">Heuristic indicator based on recency, complaints, campaign response, and browsing-to-order ratio.</p>
+            </div>
+          </div>
+
+          <!-- Visual Pair: 3D PCA + Centroid Distances -->
+          <div class="split-2" id="visualSection" hidden>
+            <div class="panel">
+              <div class="panel-head tight">
+                <div>
+                  <h3>Projection in 3D PCA</h3>
+                  <p class="sub">Drag to orbit, scroll to zoom. Star marks this customer.</p>
+                </div>
+                <button type="button" class="link-btn" id="resetViewBtn">Reset</button>
+              </div>
+              <div class="canvas-frame">
+                <canvas id="pcaCanvas" width="460" height="275"></canvas>
+                <div class="canvas-tip" id="pcaTooltip" hidden></div>
+              </div>
+              <div class="legend-row" id="pcaLegend"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head tight">
+                <div>
+                  <h3>Distance to Centroids</h3>
+                  <p class="sub">Shorter Euclidean distance in PCA space indicates a closer behavioral match.</p>
+                </div>
+              </div>
+              <div class="dist-rows" id="distanceBars"></div>
+            </div>
+          </div>
+
+          <!-- Comparison -->
+          <div class="panel" id="comparisonSection" hidden>
+            <div class="panel-head tight">
+              <div>
+                <h3>Compared with Segment Mean</h3>
+                <p class="sub">Vertical hairline marks the average customer inside this assigned cluster.</p>
+              </div>
+            </div>
+            <div class="comp-grid" id="comparisonList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SEGMENTS OVERVIEW -->
+    <section id="tab-overview" class="tab-panel">
+      <div class="intro-row">
+        <div>
+          <p class="eyebrow">Portfolio Snapshot</p>
+          <h1 class="page-title">Four distinct customer groups inside SmartCart.</h1>
+        </div>
+        <button type="button" class="link-btn arrow-link" data-nav="solution">Read the case study →</button>
+      </div>
+
+      <div class="summary-strip" id="kpiStrip"></div>
+
+      <div class="panel share-panel">
+        <div class="panel-head tight">
+          <div>
+            <h3>Customer Share Distribution</h3>
+            <p class="sub">Proportion of the 2,212 modeled customers assigned to each Ward cluster.</p>
+          </div>
+        </div>
+        <div class="stacked-bar" id="shareStackedBar"></div>
+        <div class="stacked-legend" id="shareLegend"></div>
+      </div>
+
+      <div class="segments-grid" id="clusterCardsGrid"></div>
+
+      <div class="panel" style="margin-top: 22px;">
+        <div class="panel-head tight">
+          <div>
+            <h3>Mean Feature Profile by Cluster</h3>
+            <p class="sub">Computed directly from cleaned SmartCart transactions using the saved Ward labels.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="editorial-table" id="clusterTable"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CASE STUDY & SOLUTION -->
+    <section id="tab-solution" class="tab-panel">
+      <article class="case-article">
+        <header class="case-header">
+          <p class="eyebrow">SmartCart · Project Brief &amp; Solution</p>
+          <h1 class="case-title">Replacing generic marketing with behavior-led customer segmentation.</h1>
+          <p class="case-lead">
+            SmartCart serves customers across multiple countries with 2,240 recorded transactions spanning 22 demographic, spending, web-activity, and campaign attributes. Instead of sending every customer the same promotion, ClusterIQ groups shoppers by how they actually behave — surfacing high-value champions and flagging quiet churn risk early.
+          </p>
+        </header>
+
+        <div class="case-two-col">
+          <div class="case-block">
+            <h2 class="case-h2">The Problem</h2>
+            <p>
+              Running identical promotions across an entire customer base wastes spend on shoppers who rarely convert while overlooking top spenders who expect relevance. Three specific gaps motivated this system:
+            </p>
+            <ul class="plain-list">
+              <li><strong>Inefficient marketing spend:</strong> low-response segments absorb the same campaign budget as high-intent buyers.</li>
+              <li><strong>Missed high-value retention:</strong> affluent households and solo champions receive no tailored loyalty recognition.</li>
+              <li><strong>Delayed churn detection:</strong> rising recency gaps, unaddressed complaints, and idle browsing go unnoticed until revenue drops.</li>
+            </ul>
+          </div>
+
+          <div class="case-block">
+            <h2 class="case-h2">The Solution</h2>
+            <p>
+              We engineered an end-to-end unsupervised clustering pipeline and wrapped it in a live decision tool for marketing and retention teams:
+            </p>
+            <ul class="plain-list">
+              <li><strong>Clean &amp; engineer:</strong> consolidated spending categories, derived customer age, tenure, dependents, and household status.</li>
+              <li><strong>Standardize &amp; compress:</strong> scaled all 18 encoded features and projected into 3 PCA dimensions preserving 45.1% of variance.</li>
+              <li><strong>Segment &amp; deploy:</strong> applied Ward Agglomerative Clustering (<em>k</em> = 4) and served nearest-centroid scoring with retention alerts via FastAPI.</li>
+            </ul>
+          </div>
+        </div>
+
+        <section class="pipeline-section">
+          <h2 class="case-h2">Data &amp; Modeling Pipeline</h2>
+          <div class="pipeline-strip" id="pipelineStrip"></div>
+        </section>
+
+        <section class="findings-section">
+          <h2 class="case-h2">Key Findings from the Data</h2>
+          <div class="findings-grid" id="findingsGrid"></div>
+        </section>
+
+        <section class="panel" style="margin-top: 28px;">
+          <div class="panel-head tight">
+            <div>
+              <h3>Personalized Strategy Matrix</h3>
+              <p class="sub">Translating cluster assignments directly into retention and campaign decisions.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="editorial-table" id="strategyTable"></table>
+          </div>
+        </section>
+
+        <div class="case-cta">
+          <div>
+            <h3>Test the solution on a real customer profile</h3>
+            <p class="sub">Adjust income, recency, complaints, or web activity to see how cluster assignment and retention priority respond live.</p>
+          </div>
+          <button type="button" class="submit-btn inline-cta" data-nav="predictor">Open Segmenter →</button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>ClusterIQ — Unsupervised Customer Segmentation for SmartCart</span>
+    <span id="footerMeta">Agglomerative Clustering (Ward) · 3D PCA</span>
+  </footer>
+
+  <script src="/static/app.js?v=3"></script>
+</body>
+</html>
